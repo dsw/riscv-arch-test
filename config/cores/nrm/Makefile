@@ -154,6 +154,10 @@ ifndef NRM
 NRM := nrm
 endif
 
+ifndef NRM_PREFIX
+NRM_PREFIX :=
+endif
+
 ifndef DO_RUN_NRM_LOG
 DO_RUN_NRM_LOG := 0
 endif
@@ -162,10 +166,15 @@ ifndef DO_RUN_NRMDD_4VERILOG_HARDCC_RVONLY
 DO_RUN_NRMDD_4VERILOG_HARDCC_RVONLY := 0
 endif
 
+ifndef DO_RUN_NRMDD_5VERILOG_HARDCC_AWS_F2_RVONLY
+DO_RUN_NRMDD_5VERILOG_HARDCC_AWS_F2_RVONLY := 0
+endif
+
 ifneq (${MAKECMDGOALS},clean)
 ${info NRM: ${NRM}}
 ${info DO_RUN_NRM_LOG: ${DO_RUN_NRM_LOG}}
 ${info DO_RUN_NRMDD_4VERILOG_HARDCC_RVONLY: ${DO_RUN_NRMDD_4VERILOG_HARDCC_RVONLY}}
+${info DO_RUN_NRMDD_5VERILOG_HARDCC_AWS_F2_RVONLY: ${DO_RUN_NRMDD_5VERILOG_HARDCC_AWS_F2_RVONLY}}
 endif
 
 ifeq (${DO_RUN_NRM_LOG},1)
@@ -175,6 +184,11 @@ endif
 
 ifeq (${DO_RUN_NRMDD_4VERILOG_HARDCC_RVONLY},1)
 NRM := nrmdd_4verilog_hardcc
+endif
+
+ifeq (${DO_RUN_NRMDD_5VERILOG_HARDCC_AWS_F2_RVONLY},1)
+NRM_PREFIX := sudo -E
+NRM := nrmdd_5verilog_hardcc_aws_f2
 endif
 
 
@@ -344,6 +358,7 @@ ${TESTS}: GenT/%/pass:
 #
 	NRM_ECALL_TO_HOST_DEFAULT=0 \
 	NRM_ECALL_TO_HOST_U_MODE_ENABLE=0 \
+	${NRM_PREFIX} \
 	${REPO_ROOT}/externs/nrm-root/Exe/${NRM} --run ${RUN_ARGS} -- \
 	${REPO_ROOT}/work/nrm-rv64i/elfs/$*.elf \
 	> GenT/$*/out 2>&1
