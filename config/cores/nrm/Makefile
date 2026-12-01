@@ -135,7 +135,7 @@ install-deps:
 all: splash/all
 	cd ${REPO_ROOT} && \
 	  VIRTUAL_ENV="${REPO_ROOT}/.venv" \
-	  BUNDLE_PATH="${REPO_ROOT}/externs/act4-gems" \
+	  BUNDLE_PATH="${REPO_ROOT}/externs/act4-gems-root" \
 	  PATH="${REPO_ROOT}/.venv/bin:$$PATH" \
 	  $(MAKE) elfs \
 	    CONFIG_FILES=config/cores/nrm/nrm-rv64i/test_config.yaml \
