@@ -42,6 +42,7 @@ rm -rf externs
 mkdir -p externs
 
 # act4-gems
+mkdir -p "${ACT4_GEMS_ROOT}"
 rm -f ./externs/act4-gems-root
 ln -s ${ACT4_GEMS_ROOT} externs/act4-gems-root
 
