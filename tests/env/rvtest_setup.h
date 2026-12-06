@@ -571,8 +571,12 @@
     rvtest_set_mtime_int_m:
       #ifdef RVMODEL_MTIMECMP_ADDRESS
         LI_FIXED_LEN(a1, RVMODEL_MTIMECMP_ADDRESS)
-        sw zero, 4(a1)
-        sw zero, 0(a1)
+        #if UDB_MXLEN == 32
+          sw zero, 4(a1)
+          sw zero, 0(a1)
+        #else
+          sd zero, 0(a1)
+        #endif
       #endif
       ret
 
@@ -580,7 +584,11 @@
       #ifdef RVMODEL_MTIMECMP_ADDRESS
         LI_FIXED_LEN(a1, RVMODEL_MTIMECMP_ADDRESS)
         li a2, -1 // all 1s
-        sw a2, 4(a1)      // don't bother with lower bits, which stay at 0
+        #if UDB_MXLEN == 32
+          sw a2, 4(a1)      // don't bother with lower bits, which stay at 0
+        #else
+          sd a2, 0(a1)
+        #endif
         RVTEST_WAIT_MIP_CLEAR_M 0x80 // mip.MTIP
       #endif
       ret
@@ -828,7 +836,11 @@
       #ifdef RVMODEL_MTIMECMP_ADDRESS
         LI_FIXED_LEN(a1, RVMODEL_MTIMECMP_ADDRESS)
         li a2, -1 // all 1s
-        RVTEST_TSBI_SWP4 // sw a2, 4(a1)      // don't bother with lower bits, which stay at 0
+        #if UDB_MXLEN == 32
+          RVTEST_TSBI_SWP4 // sw a2, 4(a1)      // don't bother with lower bits, which stay at 0
+        #else
+          RVTEST_TSBI_SD // sd a2, 0(a1)
+        #endif
         RVTEST_WAIT_MIP_CLEAR_SU 0x80 // mip.MTIP
       #endif
       ret
@@ -1457,8 +1469,12 @@
         // Initialize mtimecmp to all 1s so that it does not generate a timer interrupt prematurely
         LI_FIXED_LEN(t0, RVMODEL_MTIMECMP_ADDRESS)
         addi t1, zero, -1
-        sw t1, 0(t0)
-        sw t1, 4(t0)
+        #if UDB_MXLEN == 32
+          sw t1, 0(t0)
+          sw t1, 4(t0)
+        #else
+          sd t1, 0(t0)
+        #endif
       #elif !defined(RVTEST_SELFCHECK)
         // Sail always has a CLINT, and its mtimecmp resets to 0, so park it even if the DUT has no timer.
         LI_FIXED_LEN(t0, SAIL_MTIMECMP_ADDRESS)
