@@ -29,9 +29,11 @@
   "mtvec_vectored_supported": false,
   "machine_interrupts": {
     "software": false,
-    "timer": false,
+    "timer": true,
     "external": false
   },
+  "wfi_is_nop": true,
+  "wfi_available_to_user_mode": false,
   "pmp_entries": 0,
   "physical_address_bits": 39,
   "memory": {

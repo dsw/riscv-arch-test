@@ -86,6 +86,9 @@ def verify(spec, udb, sail, testconfig):
     require(sail['base']['writable_fiom'] == spec['menvcfg_fiom_writable'], 'menvcfg FIOM mismatch')
     for intr,udbkey in [('software','MSI_INTR_IMPL'),('timer','MTI_INTR_IMPL'),('external','MEI_INTR_IMPL')]:
         require(udb['params'][udbkey] == sail['platform']['interrupts']['machine'][intr]['supported'] == spec['machine_interrupts'][intr], intr+' interrupt mismatch')
+    require(sail['platform']['wfi_is_nop'] == spec['wfi_is_nop'], 'WFI NOP mismatch')
+    require(udb['params']['WFI_U_MODE'] == sail['platform']['wfi_available_to_user_mode'] == spec['wfi_available_to_user_mode'], 'WFI U-mode mismatch')
+    require(udb['params']['WFI_FINITE'] == spec['wfi_is_nop'], 'WFI finite mismatch')
     require(testconfig['include_priv_tests'] is True, 'Privileged tests must be enabled')
     require(testconfig['harts']==spec['hart_count'], 'Hart count mismatch')
     require(testconfig['udb_config']=='nrm-rv64i.yaml','UDB filename mismatch')
@@ -138,6 +141,10 @@ def main():
     sail['extensions']['U']['supported']=spec['privileges']['U']
     for intr in ('software','timer','external'):
         sail['platform']['interrupts']['machine'][intr]['supported']=spec['machine_interrupts'][intr]
+    sail['platform']['wfi_is_nop']=spec['wfi_is_nop']
+    sail['platform']['wfi_available_to_user_mode']=spec['wfi_available_to_user_mode']
+    p['WFI_U_MODE']=spec['wfi_available_to_user_mode']
+    p['WFI_FINITE']=spec['wfi_is_nop']
     testconfig['name']=spec['name']
     testconfig['harts']=spec['hart_count']
     testconfig['include_priv_tests']=True

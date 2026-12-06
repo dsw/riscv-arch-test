@@ -38,8 +38,12 @@
   ecall; \
   1: j 1b
 
-/* Required by ACT4's header checks. Machine interrupts are not supported
- * by this NRM configuration; these values are placeholders only. */
+/* NRM machine timer MMIO: naturally aligned 64-bit accesses only. */
+#define RVMODEL_MTIME_ADDRESS    0x6000BFF8
+#define RVMODEL_MTIMECMP_ADDRESS 0x60004000
+
+/* Timer pending state is computed from mtime and mtimecmp.
+ * Keep ACT4's existing interrupt latency and future-timer delay for now. */
 #define RVMODEL_INTERRUPT_LATENCY 1
 #define RVMODEL_TIMER_INT_SOON_DELAY 5000
 

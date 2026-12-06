@@ -195,7 +195,6 @@ endif
 # **** tests
 
 TEST_ELF :=
-TEST_ELF_INTERRUPTS :=
 
 # I base
 TEST_ELF += rv64i/I/I-add-00
@@ -315,21 +314,21 @@ TEST_ELF += priv/U/U_ucsr-05
 TEST_ELF += priv/U/U_ucsr_ro-00
 
 # interrupt
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_enable_M-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_enable_U-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_priority_mideleg_M-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_priority_mideleg_U-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_priority_mie_M-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_priority_mie_U-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_priority_mip_M-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_priority_mip_U-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_trigger_M-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_trigger_U-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_trigger_vsti_sstc_M-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_wfi_M-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_wfi_timeout_U-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_wfi_U-00
-TEST_ELF_INTERRUPTS += priv/InterruptsSm/InterruptsSm_write_stip_sstc-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_enable_M-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_enable_U-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_priority_mideleg_M-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_priority_mideleg_U-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_priority_mie_M-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_priority_mie_U-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_priority_mip_M-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_priority_mip_U-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_trigger_M-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_trigger_U-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_trigger_vsti_sstc_M-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_wfi_M-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_wfi_timeout_U-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_wfi_U-00
+TEST_ELF += priv/InterruptsSm/InterruptsSm_write_stip_sstc-00
 
 
 # **** check clean
