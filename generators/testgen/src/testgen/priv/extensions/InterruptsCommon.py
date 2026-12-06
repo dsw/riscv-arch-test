@@ -370,7 +370,7 @@ def generate_cp_priority_enable(
 def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: InterruptSuite, priv: str) -> None:
     """WFI waits for a timer interrupt whether or not the interrupt is globally enabled.
 
-    Not for U-mode when S-mode is implemented: U-mode WFI then traps after a bounded time (cp_wfi_timeout).
+    Not for U-mode when S-mode is implemented or WFI_U_MODE is false: U-mode WFI then traps (cp_wfi_timeout).
     Not for VU-mode either, where WFI with mstatus.TW = 0 always raises a virtual-instruction exception.
     VS-mode WFI waits with hstatus.VTW = 0 (cp_wfi_vs).
     """
@@ -389,7 +389,7 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
         f"WFI until the timer interrupt in {priv} mode with {status['csr']}.{status['field']} = 0/1",
     )
     if priv == "U":
-        tc.code.append("#ifndef S_SUPPORTED // U-mode WFI only waits when S-mode is not implemented")
+        tc.code.append("#if !defined(S_SUPPORTED) && defined(UDB_WFI_U_MODE)")
     addr_reg, tmp_reg = test_data.int_regs.get_registers(2)
 
     # mstatus.TW only affects modes below M, so sweep it in M-mode where it must not matter
@@ -432,7 +432,7 @@ def generate_cp_wfi(test_data: TestData, test_chunks: list[TestChunk], suite: In
 
     test_data.int_regs.return_registers([addr_reg, tmp_reg])
     if priv == "U":
-        tc.code.append("#endif // S_SUPPORTED")
+        tc.code.append("#endif // !S_SUPPORTED && UDB_WFI_U_MODE")
 
 
 def generate_cp_trigger_vsti_sstc(
@@ -531,8 +531,8 @@ def _write_vtw(reg: int, vtw: bool, boot: str) -> list[str]:
 
 
 # (mstatus.TW, hstatus.VTW) cases of cp_wfi_timeout in each mode, and the coverpoint of each case.  None leaves
-# VTW alone.  Below M, TW = 1 makes WFI time out and raise illegal instruction.  U-mode WFI also times out with
-# TW = 0 when S-mode is implemented.  VS-mode WFI with TW = 0 and VTW = 1 times out and raises virtual
+# VTW alone.  Below M, TW = 1 makes WFI time out and raise illegal instruction.  U-mode WFI also traps with
+# TW = 0 when S-mode is implemented or WFI_U_MODE is false.  VS-mode WFI with TW = 0 and VTW = 1 times out and raises virtual
 # instruction; with VTW = 0 it waits (cp_wfi_vs).  VU-mode WFI with TW = 0 raises virtual instruction whatever
 # VTW is.
 _WFI_TIMEOUT_CASES = {
@@ -567,14 +567,14 @@ def generate_cp_wfi_timeout(
 
     for tw, vtw, case_coverpoint in _WFI_TIMEOUT_CASES[priv]:
         twcmd = "csrs" if tw == 1 else "csrc"
-        # U-mode WFI only times out with TW = 0 when S-mode exists
+        # U-mode WFI traps with TW = 0 if S-mode exists or WFI_U_MODE is false.
         guard = priv == "U" and tw == 0
         vtw_name = "" if vtw is None else f"_vtw_{int(vtw)}"
         for enable in [0, 1]:
             for ie in [0, 1]:
                 enablecmd = "csrs" if enable == 1 else "csrc"
                 tc.code += [
-                    *(["#ifdef S_SUPPORTED"] if guard else []),
+                    *(["#if defined(S_SUPPORTED) || !defined(UDB_WFI_U_MODE)"] if guard else []),
                     f"LI(x{tmp_reg}, 0x200000)",
                     tsbi_call_or_direct(f"{twcmd} mstatus, x{tmp_reg} # mstatus.TW = {tw}", suite.boot),
                     *([] if vtw is None else _write_vtw(tmp_reg, vtw, suite.boot)),
@@ -591,7 +591,7 @@ def generate_cp_wfi_timeout(
                     "wfi # nothing is pending, so this times out and traps",
                     *mode_exit(suite, priv),
                     *([] if vtw is None else _write_vtw(tmp_reg, False, suite.boot)),
-                    *(["#endif // S_SUPPORTED"] if guard else []),
+                    *(["#endif // S_SUPPORTED || !UDB_WFI_U_MODE"] if guard else []),
                     "",
                 ]
 
