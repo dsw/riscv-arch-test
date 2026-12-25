@@ -132,7 +132,7 @@ install-deps:
 # **** build
 
 .PHONY: all
-all: splash/all
+all: splash/all config
 	cd ${REPO_ROOT} && \
 	  VIRTUAL_ENV="${REPO_ROOT}/.venv" \
 	  BUNDLE_PATH="${REPO_ROOT}/externs/act4-gems-root" \
